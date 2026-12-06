@@ -1,0 +1,18 @@
+.model-lab{margin-top:16px}.model-head,.model-title-row,.model-inputs{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.model-head p,.model-note{font-size:13px;color:var(--soft);margin:5px 0 9px}.model-head>#model-split{flex-basis:100%;margin:0}
+.model-inputs label{min-width:148px}.model-inputs output{color:#9ee5ff;font-weight:700}.model-inputs input{height:22px;padding:0;accent-color:var(--blue)}
+.model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}.model-wide{grid-column:1/-1}
+.tree-actions{display:flex;gap:6px;flex-wrap:wrap}.tree-actions button,.model-title-row select{width:auto;font-size:12px;padding:5px 8px}
+.tree-viewport{margin-top:10px;border:1px solid #2a4964;border-radius:12px;overflow:hidden;background:#0d192a}
+#tree-visual{height:clamp(330px,54svh,540px);cursor:grab;touch-action:pan-y}#tree-visual:active{cursor:grabbing}
+#tree-visual[data-zoomed]{touch-action:none}
+.tree-detail{margin-top:9px;font-size:13px;color:var(--soft)}
+.tree-example{margin-top:12px;padding:12px;border:1px solid #324963;border-radius:12px;background:#111e31}.tree-example h4{margin:0 0 8px;font-size:14px}
+.tree-inputs{display:grid;grid-template-columns:repeat(3,minmax(95px,1fr)) auto;align-items:end;gap:8px}.tree-example-actions{display:flex;gap:6px;flex-wrap:wrap}.tree-example-actions button{width:auto;padding:8px 9px;font-size:12px}
+.tree-answer{margin-top:10px}.tree-answer output{display:block;color:#ffe7a7;font-size:15px;font-weight:700}.tree-answer details{margin-top:7px;padding-top:6px}
+.tree-steps{padding-left:24px;margin:6px 0 2px;display:grid;gap:4px;max-height:190px;overflow:auto}.tree-steps button{text-align:left;padding:6px 8px;font-size:12px;font-weight:500}
+.tree-rule{font-size:13px;padding:8px 11px;margin-top:8px;border-left:3px solid #f4ca72;background:#142237;border-radius:4px;color:#d8e4f1}
+@media(max-width:720px){.tree-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.tree-example-actions{grid-column:1/-1}}
+.matrix td[data-diagonal]{background:#15392c;color:#baf5cc}
+.feature-importance{display:grid;gap:8px}.feature-row{display:grid;grid-template-columns:minmax(110px,18%) 1fr 65px;gap:9px;align-items:center}.feature-row meter{width:100%;height:12px;accent-color:var(--blue)}.feature-row b{text-align:right;font-size:13px}
+@media(max-width:720px){.model-grid{grid-template-columns:1fr}.model-inputs{width:100%}.model-inputs label{flex:1;min-width:110px}}

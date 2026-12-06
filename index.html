@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta urbana · Simulador de reparto</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/simulador.css">
+<link rel="stylesheet" href="css/modelos.css">
+</head>
+<body>
+<main>
+<header class="hero">
+  <div><div class="hero-title"><span class="brand" aria-hidden="true"></span><h1>Ruta urbana</h1></div>
+    <p>Compara estrategias de reparto en una ciudad simulada con cuatro motos.</p>
+  </div>
+  <nav class="page-nav" aria-label="Secciones del simulador">
+    <a href="#simulador">Simulación</a><a href="#seguimiento">Seguimiento</a><a href="#experimento">Resultados</a><a href="#modelos">Modelos IA</a>
+  </nav>
+</header>
+<section class="stats" aria-label="Indicadores de la simulación">
+  <div class="card stat"><small>Día / hora</small><b id="clock">Lun 08:00</b><small id="elapsed">Inicio de jornada</small></div>
+  <div class="card stat" style="--metric:#4ade80"><small>Ingreso neto</small><b id="cash">S/ 0,00</b><small id="tips">Propinas S/ 0,00</small></div>
+  <div class="card stat" style="--metric:#fbbf24"><small>Entregas completadas</small><b id="done">0</b><small id="ontime">0 a tiempo</small></div>
+  <div class="card stat" style="--metric:#a78bfa"><small>Combustible de la flota</small><b id="fuel">100 %</b><small id="used">0 L consumidos</small></div>
+</section>
+<section class="card labbar" id="simulador" aria-labelledby="live-title">
+  <h2 id="live-title">Jornada en vivo</h2>
+  <label>Técnica<select id="mode" aria-describedby="mode-help"></select></label>
+  <label>Velocidad<select id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  <div class="live-buttons">
+    <button id="start" class="primary">Iniciar Simulación</button>
+    <button id="step-once">Avanzar 1 minuto</button>
+    <button id="reset">Reiniciar</button>
+  </div>
+  <div class="live-status"><small id="status" role="status">Simulación lista.</small><small id="mode-help"></small></div>
+</section>
+<div class="layout">
+  <section class="card map" aria-labelledby="map-title">
+    <div class="map-head"><h2 id="map-title">Ciudad de reparto</h2><div class="legend">
+      <span><i class="dot" style="--dot:#9ee5ff"></i>Motos · color por técnica</span><span><i class="dot" style="--dot:#fbbf24"></i>Entregas pendientes</span>
+      <span><i class="dot" style="--dot:#aab8cb"></i>Autos</span><span><i class="dot" style="--dot:#4ade80"></i>Restaurante</span>
+    </div></div>
+    <div class="camera" role="group" aria-label="Cámara de la ciudad">
+      <div class="camera-views" role="group" aria-label="Vistas del mapa">
+        <button type="button" data-view="2d" aria-pressed="false">2D</button>
+        <button type="button" data-view="iso" aria-pressed="true">Isométrica</button>
+        <button type="button" data-view="3d" aria-pressed="false">3D</button>
+        <button type="button" data-view="pov" aria-pressed="false">En moto</button>
+      </div>
+      <label id="pilot-field" hidden>Moto<select id="pilot"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option><option value="3">M4</option></select></label>
+      <button type="button" id="zoom-out" aria-label="Alejar">−</button>
+      <button type="button" id="zoom-in" aria-label="Acercar">+</button>
+      <button type="button" id="camera-reset">Centrar vista</button>
+      <label>Iluminación<select id="lighting"><option value="auto">Automática</option><option value="day">Día</option><option value="sunset">Atardecer</option><option value="night">Noche</option></select></label>
+      <label id="tracking-field"><input id="track-cars" type="checkbox" checked> Marcar autos ocultos</label>
+      <small id="camera-help"></small>
+    </div>
+    <div class="city-stage"><span id="light-phase"></span>
+      <canvas id="city" width="1000" height="620" tabindex="0" aria-label="Mapa interactivo de la ciudad de reparto" aria-describedby="camera-help rider-objective"></canvas>
+    </div>
+  </section>
+  <aside class="side" aria-label="Configuración y evaluación">
+    <section class="card dispatch" id="seguimiento" aria-labelledby="dispatch-title">
+      <div class="dispatch-head"><h3 id="dispatch-title">Seguimiento de motos</h3><small id="dispatch-queue"></small></div>
+      <div class="dispatch-list" id="rider-list" role="group" aria-label="Elegir moto para seguir"></div>
+      <div class="policy-key" id="policy-key" aria-label="Colores de las técnicas" hidden></div>
+      <div class="dispatch-detail" id="rider-detail" aria-live="off">
+        <p id="rider-objective"></p><small id="rider-deadline"></small><small id="rider-last"></small>
+      </div>
+      <p class="dispatch-legend" id="route-key"><span><i class="route-key"></i>Tramo en curso</span><span><i class="route-key planned"></i>Tramos del plan actual</span><span><i class="dot" style="--dot:#fbbf24"></i>Destino de entrega</span></p>
+    </section>
+    <section class="card benchmark" aria-labelledby="benchmark-title">
+      <h2 id="benchmark-title">Experimento</h2>
+      <p class="soft">Compara las técnicas con la misma demanda y las mismas condiciones iniciales por semilla.</p>
+      <button id="batch" class="primary">Correr 30 Semillas</button>
+      <button id="readme">Descargar README.md</button>
+      <progress id="progress" value="0" hidden aria-label="Progreso del experimento"></progress>
+      <small id="experiment-status" role="status"></small>
+      <a class="jump" href="#experimento" id="see-results" hidden>Ver comparación ↓</a>
+    </section>
+    <section class="card controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">Escenario</h2>
+      <div class="fields">
+        <label>Semilla<input id="seed" type="number" min="0" max="4294967295" value="42" step="1"></label>
+        <label>Pedidos por min.<input id="rate" type="number" min="0" max="2" value="0.15" step="0.01"></label>
+      </div>
+      <details>
+        <summary>Parámetros de IA</summary>
+        <div class="control-group">
+          <div class="fields">
+            <label>Vecinos KNN (k)<input id="k" type="number" min="1" max="25" value="5" step="1"></label>
+            <label>Clústeres K-Means<input id="clusters" type="number" min="2" max="8" value="3" step="1"></label>
+            <label>Peso ML<input id="weight" type="number" min="0" max="1" value="0.65" step="0.05"></label>
+            <label>Horizonte A*<input id="horizon" type="number" min="1" max="12" value="4" step="1"></label>
+          </div>
+          <small>El horizonte fija cuántos tramos conserva A* y cuánto se adelanta el pronóstico, en minutos.</small>
+        </div>
+      </details>
+      <details><summary>Modelo del agente (PEAS)</summary><dl class="peas" id="peas"></dl></details>
+    </section>
+  </aside>
+  <div class="charts">
+    <section class="card chart-panel"><h2>Pedidos y combustible en vivo</h2><canvas id="live-chart" width="600" height="180" aria-label="Entregas acumuladas y porcentaje de combustible"></canvas></section>
+    <section class="card chart-panel"><h2>Ingreso neto medio por técnica</h2><canvas id="bars" width="600" height="180" aria-label="Comparación del ingreso neto en 30 semillas"></canvas></section>
+  </div>
+</div>
+<section class="card results" id="experimento" aria-labelledby="results-title">
+  <h2 id="results-title">Comparación en 30 semillas</h2>
+  <p class="soft">Puntuación en soles = cobros + propinas − 5,50 × litros consumidos. Se miden 4 motos durante 12 horas por semilla.</p>
+  <div class="result-highlights" id="result-highlights" hidden>
+    <div><small>Mayor ingreso medio</small><b id="lead-score"></b><small id="lead-name"></small></div>
+    <div><small>Margen sobre el segundo puesto</small><b id="lead-gap"></b></div>
+    <div><small>Corridas completas</small><b id="run-count"></b><small>30 por técnica</small></div>
+  </div>
+  <div class="scroll" role="region" aria-label="Tabla comparativa desplazable" tabindex="0"><table>
+    <thead><tr><th scope="col">Técnica</th><th scope="col">Media (S/)</th><th scope="col">Desv. (S/)</th><th scope="col">Cómputo (ms)</th><th scope="col">Mejora vs Base</th><th scope="col">A tiempo</th><th scope="col">Consumo (L)</th><th scope="col">Ahorro (L)</th></tr></thead>
+    <tbody id="results"><tr><td colspan="8">Ejecuta el experimento para ver resultados.</td></tr></tbody>
+  </table></div>
+  <p id="protocol" class="soft"></p>
+  <details class="method"><summary>Validación de tráfico y búsqueda</summary><p id="validation"></p><p id="search-check"></p></details>
+</section>
+<section class="model-lab" id="modelos" aria-labelledby="model-title">
+  <header class="card model-head">
+    <div><h2 id="model-title">Modelos de tráfico</h2><p class="soft">Árbol de regresión y KNN estiman la congestión de 0 a 1 con la hora, el tipo de día y la zona.</p></div>
+    <div class="model-inputs">
+      <label>Profundidad del árbol <output id="depth-display" for="tree-depth">4</output><input id="tree-depth" type="range" min="1" max="16" value="4"></label>
+      <label>Vecinos KNN <output id="lab-k-display" for="lab-k">5</output><input id="lab-k" type="range" min="1" max="25" value="5"></label>
+    </div>
+    <p id="model-split" class="soft"></p><small>Estos ajustes exploran los modelos sin modificar la simulación de reparto.</small>
+  </header>
+  <div class="model-grid">
+    <article class="card model-wide">
+      <div class="model-title-row"><h3>Árbol de decisión</h3><div class="tree-actions"><button id="tree-full" type="button">Ver árbol completo</button><button id="tree-out" type="button" aria-label="Alejar árbol">−</button><button id="tree-in" type="button" aria-label="Acercar árbol">+</button><button id="tree-fit" type="button">Ajustar a la vista</button></div></div>
+      <p class="soft" id="tree-context"></p>
+      <form class="tree-example" id="tree-example">
+        <h4>Prueba una predicción</h4>
+        <div class="tree-inputs">
+          <label>Zona<select id="example-zone"></select></label>
+          <label>Hora<input id="example-hour" type="time" min="08:00" max="20:00" value="18:00" required></label>
+          <label>Tipo de día<select id="example-day"><option value="0">Laborable</option><option value="1">Fin de semana</option></select></label>
+          <div class="tree-example-actions"><button type="submit" class="primary">Trazar predicción</button><button type="button" id="tree-clear">Quitar resaltado</button></div>
+        </div>
+        <div class="tree-answer" id="tree-answer">
+          <output id="tree-result" aria-live="polite"></output>
+          <details open><summary>Pasos hasta la predicción</summary><ol class="tree-steps" id="tree-steps"></ol></details>
+        </div>
+      </form>
+      <p class="model-note" id="tree-help">Verde indica Sí y azul indica No. La ruta de la predicción se resalta en dorado. Selecciona un nodo para leer su regla.</p>
+      <div class="tree-viewport"><canvas id="tree-visual" tabindex="0" aria-label="Diagrama completo del árbol de decisión" aria-describedby="tree-help tree-detail"></canvas></div>
+      <p class="tree-detail tree-rule" id="tree-detail" aria-live="polite"></p>
+    </article>
+    <article class="card chart-panel"><h3>Profundidad y sobreajuste</h3>
+      <canvas id="tree-curve" width="600" height="190" aria-label="MAE de entrenamiento y validación por profundidad"></canvas><p class="model-note" id="tree-note"></p>
+    </article>
+    <article class="card chart-panel"><h3>Error de KNN</h3>
+      <canvas id="knn-curve" width="600" height="190" aria-label="MAE de validación por cantidad de vecinos"></canvas><p class="model-note" id="knn-note"></p>
+    </article>
+    <article class="card"><h3>Árbol vs. KNN</h3><p class="model-note">MAE de congestión. Un error menor indica predicciones más cercanas a lo observado.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Comparación de modelos desplazable">
+        <table><thead><tr><th scope="col">Modelo</th><th scope="col">Validación</th><th scope="col">Prueba</th></tr></thead><tbody id="model-compare"></tbody></table>
+      </div>
+      <p id="model-verdict" class="model-note"></p>
+    </article>
+    <article class="card"><h3>Importancia de las variables</h3>
+      <p class="model-note">Porcentaje de la reducción del error cuadrático en los cortes del árbol mostrado.</p>
+      <div id="feature-importance" class="feature-importance"></div>
+    </article>
+    <details class="card model-wide">
+      <summary>Matriz de confusión por nivel de tráfico</summary>
+      <div class="model-title-row"><p class="model-note">Diagnóstico por bandas en prueba: baja &lt; ⅓, media &lt; ⅔ y alta ≥ ⅔. Las bandas coinciden con los umbrales de tiempo por tramo.</p><label>Modelo<select id="matrix-model"><option value="tree">Árbol</option><option value="knn">KNN</option></select></label></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Matriz de confusión desplazable">
+        <table class="matrix"><thead><tr><th scope="col">Real / predicha</th><th scope="col">Baja</th><th scope="col">Media</th><th scope="col">Alta</th></tr></thead><tbody id="matrix-body"></tbody></table>
+      </div>
+      <p id="matrix-note" class="model-note"></p>
+    </details>
+  </div>
+</section>
+</main>
+<!-- Los scripts clásicos mantienen la apertura local y se cargan en este orden. -->
+<script src="js/core/utilidades.js"></script>
+<script src="js/core/configuracion.js"></script>
+<script src="js/modelos/congestion.js"></script>
+<script src="js/simulacion/mapa.js"></script>
+<script src="js/simulacion/motor.js"></script>
+<script src="js/simulacion/agentes.js"></script>
+<script src="js/simulacion/rutas.js"></script>
+<script src="js/interfaz/experimentos.js"></script>
+<script src="js/interfaz/seguimiento.js"></script>
+<script src="js/visual/camara.js"></script>
+<script src="js/visual/dibujo.js"></script>
+<script src="js/visual/ciudad.js"></script>
+<script src="js/simulacion/trafico.js"></script>
+<script src="js/visual/vehiculos.js"></script>
+<script src="js/visual/escena.js"></script>
+<script src="js/interfaz/graficos.js"></script>
+<script src="js/modelos/evaluacion.js"></script>
+<script src="js/interfaz/arbol.js"></script>
+<script src="js/interfaz/laboratorio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
