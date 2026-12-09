@@ -3,47 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sigue una entrega en una ciudad simulada y compara ocho estrategias de reparto por ingresos, puntualidad y combustible.">
 <title>Ruta urbana · Simulador de reparto</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/simulador.css">
 <link rel="stylesheet" href="css/modelos.css">
+<link rel="stylesheet" href="css/experiencia.css">
 </head>
 <body>
 <main>
 <header class="hero">
-  <div><div class="hero-title"><span class="brand" aria-hidden="true"></span><h1>Ruta urbana</h1></div>
-    <p>Compara estrategias de reparto en una ciudad simulada con cuatro motos.</p>
-  </div>
+  <a class="hero-title" href="#inicio"><span class="brand" aria-hidden="true"></span><span>Ruta urbana</span></a>
   <nav class="page-nav" aria-label="Secciones del simulador">
-    <a href="#simulador">Simulación</a><a href="#seguimiento">Seguimiento</a><a href="#experimento">Resultados</a><a href="#modelos">Modelos IA</a>
+    <a href="#simulador">Simulación</a><a href="#experimento">Resultados</a><a href="#modelos">Modelos IA</a>
   </nav>
 </header>
-<section class="stats" aria-label="Indicadores de la simulación">
+<section class="welcome" id="inicio" aria-labelledby="welcome-title">
+  <div class="welcome-copy">
+    <h1 id="welcome-title">Una ciudad.<br>Cuatro motos.<br><em>¿Qué ruta tomar?</em></h1>
+    <p>Sigue un pedido por la ciudad, descubre por qué el repartidor elige una calle y compara qué estrategias entregan a tiempo con menos combustible.</p>
+    <div class="welcome-actions">
+      <button type="button" class="primary" id="demo">Probar una entrega</button>
+      <a class="secondary-link" href="#simulador">Explorar la ciudad <span aria-hidden="true">↓</span></a>
+    </div>
+    <small>El ejemplo abre el pedido P001 y reinicia la jornada.</small>
+  </div>
+  <figure class="welcome-art">
+    <img src="assets/ciudad-portada.webp" width="1000" height="620" fetchpriority="high" alt="Vista isométrica del simulador al atardecer, con el restaurante, las motos y el destino P001">
+  </figure>
+</section>
+<section class="start-guide" aria-label="Cómo usar Ruta urbana">
+  <a href="#seguimiento"><strong>Sigue una moto</strong><span>Lee su pedido, destino y motivo de espera.</span></a>
+  <a href="#experimento"><strong>Compara las rutas</strong><span>Mide cuánto ganan, entregan y consumen.</span></a>
+  <a href="#modelos"><strong>Entiende el pronóstico</strong><span>Cambia la hora o la zona y sigue las decisiones del árbol.</span></a>
+</section>
+<section class="workspace" id="simulador" aria-labelledby="live-title">
+<div class="section-head"><h2 id="live-title" tabindex="-1">Jornada en vivo</h2><p>Los pedidos llegan con el tiempo. Avanza un minuto para ver cada decisión o deja correr la jornada.</p></div>
+<div class="tour" id="demo-panel" hidden>
+  <p id="demo-progress" role="status"></p>
+  <div class="tour-actions"><a href="#map-title">Ver mapa <span aria-hidden="true">↓</span></a><button type="button" id="demo-next">Avanzar hasta la entrega</button></div>
+</div>
+<div class="stats" aria-label="Indicadores de la simulación">
   <div class="card stat"><small>Día / hora</small><b id="clock">Lun 08:00</b><small id="elapsed">Inicio de jornada</small></div>
   <div class="card stat" style="--metric:#4ade80"><small>Ingreso neto</small><b id="cash">S/ 0,00</b><small id="tips">Propinas S/ 0,00</small></div>
   <div class="card stat" style="--metric:#fbbf24"><small>Entregas completadas</small><b id="done">0</b><small id="ontime">0 a tiempo</small></div>
   <div class="card stat" style="--metric:#a78bfa"><small>Combustible de la flota</small><b id="fuel">100 %</b><small id="used">0 L consumidos</small></div>
-</section>
-<section class="card labbar" id="simulador" aria-labelledby="live-title">
-  <h2 id="live-title">Jornada en vivo</h2>
-  <label>Técnica<select id="mode" aria-describedby="mode-help"></select></label>
-  <label>Velocidad<select id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+ </div>
+<div class="card labbar">
+  <label>Estrategia de reparto<select id="mode" aria-describedby="mode-help"></select></label>
+  <label>Velocidad de la jornada<select id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
   <div class="live-buttons">
     <button id="start" class="primary">Iniciar Simulación</button>
     <button id="step-once">Avanzar 1 minuto</button>
     <button id="reset">Reiniciar</button>
   </div>
   <div class="live-status"><small id="status" role="status">Simulación lista.</small><small id="mode-help"></small></div>
-</section>
+</div>
 <div class="layout">
   <section class="card map" aria-labelledby="map-title">
-    <div class="map-head"><h2 id="map-title">Ciudad de reparto</h2><div class="legend">
-      <span><i class="dot" style="--dot:#9ee5ff"></i>Motos · color por técnica</span><span><i class="dot" style="--dot:#fbbf24"></i>Entregas pendientes</span>
+    <div class="map-head"><h3 id="map-title">Ciudad de reparto</h3><div class="legend">
+      <span><i class="dot" style="--dot:#9ee5ff"></i>Motos M1–M4</span><span><i class="dot" style="--dot:#fbbf24"></i>Destinos de pedidos</span>
       <span><i class="dot" style="--dot:#aab8cb"></i>Autos</span><span><i class="dot" style="--dot:#4ade80"></i>Restaurante</span>
     </div></div>
     <div class="camera" role="group" aria-label="Cámara de la ciudad">
       <div class="camera-views" role="group" aria-label="Vistas del mapa">
-        <button type="button" data-view="2d" aria-pressed="false">2D</button>
+        <button type="button" data-view="2d" aria-pressed="false">Desde arriba · 2D</button>
         <button type="button" data-view="iso" aria-pressed="true">Isométrica</button>
         <button type="button" data-view="3d" aria-pressed="false">3D</button>
         <button type="button" data-view="pov" aria-pressed="false">En moto</button>
@@ -63,24 +88,28 @@
   <aside class="side" aria-label="Configuración y evaluación">
     <section class="card dispatch" id="seguimiento" aria-labelledby="dispatch-title">
       <div class="dispatch-head"><h3 id="dispatch-title">Seguimiento de motos</h3><small id="dispatch-queue"></small></div>
+      <p class="dispatch-hint">Elige una moto para ver qué está haciendo.</p>
       <div class="dispatch-list" id="rider-list" role="group" aria-label="Elegir moto para seguir"></div>
       <div class="policy-key" id="policy-key" aria-label="Colores de las técnicas" hidden></div>
       <div class="dispatch-detail" id="rider-detail" aria-live="off">
-        <p id="rider-objective"></p><small id="rider-deadline"></small><small id="rider-last"></small>
+        <p id="rider-objective" tabindex="-1"></p><small id="rider-deadline"></small>
+        <div class="rider-reason"><span id="rider-action"></span><small id="rider-reason"></small></div>
+        <small id="rider-last"></small>
       </div>
       <p class="dispatch-legend" id="route-key"><span><i class="route-key"></i>Tramo en curso</span><span><i class="route-key planned"></i>Tramos del plan actual</span><span><i class="dot" style="--dot:#fbbf24"></i>Destino de entrega</span></p>
     </section>
     <section class="card benchmark" aria-labelledby="benchmark-title">
-      <h2 id="benchmark-title">Experimento</h2>
-      <p class="soft">Compara las técnicas con la misma demanda y las mismas condiciones iniciales por semilla.</p>
-      <button id="batch" class="primary">Correr 30 Semillas</button>
-      <button id="readme">Descargar README.md</button>
+      <h3 id="benchmark-title">Compara las estrategias</h3>
+      <p class="soft">Cada estrategia prueba las mismas 30 jornadas. El simulador resume los resultados de las 240 corridas.</p>
+      <button id="batch" class="primary">Comparar las 8 estrategias</button>
+      <button id="csv" hidden>Descargar corridas (CSV)</button>
       <progress id="progress" value="0" hidden aria-label="Progreso del experimento"></progress>
       <small id="experiment-status" role="status"></small>
       <a class="jump" href="#experimento" id="see-results" hidden>Ver comparación ↓</a>
     </section>
     <section class="card controls" aria-labelledby="controls-title">
-      <h2 id="controls-title">Escenario</h2>
+      <h3 id="controls-title">Escenario</h3>
+      <p class="soft">Cambia cuántos pedidos llegan. La semilla permite volver a crear el mismo escenario.</p>
       <div class="fields">
         <label>Semilla<input id="seed" type="number" min="0" max="4294967295" value="42" step="1"></label>
         <label>Pedidos por min.<input id="rate" type="number" min="0" max="2" value="0.15" step="0.01"></label>
@@ -94,10 +123,10 @@
             <label>Peso ML<input id="weight" type="number" min="0" max="1" value="0.65" step="0.05"></label>
             <label>Horizonte A*<input id="horizon" type="number" min="1" max="12" value="4" step="1"></label>
           </div>
-          <small>El horizonte fija cuántos tramos conserva A* y cuánto se adelanta el pronóstico, en minutos.</small>
+          <small>La semilla permite repetir el mismo escenario. El horizonte indica cuántos tramos puede guardar A* y cuántos minutos se adelanta el pronóstico.</small>
         </div>
       </details>
-      <details><summary>Modelo del agente (PEAS)</summary><dl class="peas" id="peas"></dl></details>
+      <details><summary>Qué percibe y qué hace cada moto (PEAS)</summary><dl class="peas" id="peas"></dl></details>
     </section>
   </aside>
   <div class="charts">
@@ -105,9 +134,12 @@
     <section class="card chart-panel"><h2>Ingreso neto medio por técnica</h2><canvas id="bars" width="600" height="180" aria-label="Comparación del ingreso neto en 30 semillas"></canvas></section>
   </div>
 </div>
+</section>
 <section class="card results" id="experimento" aria-labelledby="results-title">
-  <h2 id="results-title">Comparación en 30 semillas</h2>
-  <p class="soft">Puntuación en soles = cobros + propinas − 5,50 × litros consumidos. Se miden 4 motos durante 12 horas por semilla.</p>
+  <div class="section-head"><h2 id="results-title">¿Qué estrategia funcionó mejor?</h2><p>Compara el ingreso neto, la puntualidad y el consumo. Cada jornada simula 12 horas de reparto con cuatro motos.</p></div>
+  <p class="result-formula">Ingreso neto = cobros + propinas − costo del combustible</p>
+  <p class="model-note" id="results-summary" role="status">La comparación aparece después de ejecutar el experimento en el panel de la ciudad.</p>
+  <a class="jump" id="go-to-batch" href="#batch">Ir al experimento</a>
   <div class="result-highlights" id="result-highlights" hidden>
     <div><small>Mayor ingreso medio</small><b id="lead-score"></b><small id="lead-name"></small></div>
     <div><small>Margen sobre el segundo puesto</small><b id="lead-gap"></b></div>
@@ -118,11 +150,17 @@
     <tbody id="results"><tr><td colspan="8">Ejecuta el experimento para ver resultados.</td></tr></tbody>
   </table></div>
   <p id="protocol" class="soft"></p>
+  <details class="method"><summary>Cómo leer la tabla</summary><p><strong>Media</strong> es el ingreso promedio por jornada. <strong>Desv.</strong> indica cuánto varía ese resultado entre jornadas. <strong>A tiempo</strong> mide cuántos pedidos se entregaron antes del plazo, en promedio. <strong>Ahorro</strong> compara el consumo con la estrategia Base.</p></details>
   <details class="method"><summary>Validación de tráfico y búsqueda</summary><p id="validation"></p><p id="search-check"></p></details>
 </section>
 <section class="model-lab" id="modelos" aria-labelledby="model-title">
   <header class="card model-head">
-    <div><h2 id="model-title">Modelos de tráfico</h2><p class="soft">Árbol de regresión y KNN estiman la congestión de 0 a 1 con la hora, el tipo de día y la zona.</p></div>
+    <div class="section-head"><h2 id="model-title">¿Cómo se estima el tráfico?</h2><p>Prueba los modelos con una zona y una hora. Una estimación cercana a 0 indica calles despejadas y una cercana a 1, mayor congestión.</p></div>
+    <div class="model-explain">
+      <div><h3>Árbol de decisión</h3><p>Hace preguntas de sí o no hasta llegar a una estimación.</p></div>
+      <div><h3>KNN</h3><p>Busca situaciones parecidas en el historial y promedia su tráfico.</p></div>
+      <div><h3>K-Means</h3><p>Agrupa zonas que tienen patrones de tráfico parecidos.</p></div>
+    </div>
     <div class="model-inputs">
       <label>Profundidad del árbol <output id="depth-display" for="tree-depth">4</output><input id="tree-depth" type="range" min="1" max="16" value="4"></label>
       <label>Vecinos KNN <output id="lab-k-display" for="lab-k">5</output><input id="lab-k" type="range" min="1" max="25" value="5"></label>
@@ -131,8 +169,7 @@
   </header>
   <div class="model-grid">
     <article class="card model-wide">
-      <div class="model-title-row"><h3>Árbol de decisión</h3><div class="tree-actions"><button id="tree-full" type="button">Ver árbol completo</button><button id="tree-out" type="button" aria-label="Alejar árbol">−</button><button id="tree-in" type="button" aria-label="Acercar árbol">+</button><button id="tree-fit" type="button">Ajustar a la vista</button></div></div>
-      <p class="soft" id="tree-context"></p>
+      <h3>Una predicción paso a paso</h3>
       <form class="tree-example" id="tree-example">
         <h4>Prueba una predicción</h4>
         <div class="tree-inputs">
@@ -143,17 +180,30 @@
         </div>
         <div class="tree-answer" id="tree-answer">
           <output id="tree-result" aria-live="polite"></output>
-          <details open><summary>Pasos hasta la predicción</summary><ol class="tree-steps" id="tree-steps"></ol></details>
+          <meter id="tree-meter" min="0" max="1" aria-label="Nivel de congestión estimado"></meter>
+          <div class="traffic-scale" aria-hidden="true"><span>Bajo</span><span>Medio</span><span>Alto</span></div>
+          <div id="tree-walk" class="tree-walk">
+            <small id="tree-step-count"></small>
+            <p id="tree-question"></p>
+            <p id="tree-reply" role="status"></p>
+            <div class="tree-actions"><button id="tree-prev" type="button">Anterior</button><button id="tree-next" type="button">Siguiente pregunta</button></div>
+          </div>
+          <details><summary>Todas las preguntas del ejemplo</summary><ol class="tree-steps" id="tree-steps"></ol></details>
         </div>
       </form>
-      <p class="model-note" id="tree-help">Verde indica Sí y azul indica No. La ruta de la predicción se resalta en dorado. Selecciona un nodo para leer su regla.</p>
+      <div class="model-title-row tree-map-head"><h3>Mapa de decisiones</h3><div class="tree-actions"><button id="tree-full" type="button">Ver árbol completo</button><button id="tree-out" type="button" aria-label="Alejar árbol">−</button><button id="tree-in" type="button" aria-label="Acercar árbol">+</button><button id="tree-fit" type="button">Ajustar a la vista</button></div></div>
+      <p class="model-note" id="tree-context"></p>
+      <p class="model-note" id="tree-help">Empieza arriba. Cada rama indica una respuesta y cada recuadro final contiene una estimación. Selecciona un recuadro para leer su regla o arrastra para moverte por el árbol.</p>
+      <div class="tree-key" aria-hidden="true"><span>Sí</span><span>No</span><span>Recorrido del ejemplo</span></div>
       <div class="tree-viewport"><canvas id="tree-visual" tabindex="0" aria-label="Diagrama completo del árbol de decisión" aria-describedby="tree-help tree-detail"></canvas></div>
       <p class="tree-detail tree-rule" id="tree-detail" aria-live="polite"></p>
     </article>
-    <article class="card chart-panel"><h3>Profundidad y sobreajuste</h3>
+    <article class="card chart-panel"><h3>¿Cuántas preguntas convienen?</h3>
+      <p class="model-note">Más niveles permiten hacer más preguntas. Si el error baja al entrenar y sube al validar, el árbol puede estar memorizando ejemplos.</p>
       <canvas id="tree-curve" width="600" height="190" aria-label="MAE de entrenamiento y validación por profundidad"></canvas><p class="model-note" id="tree-note"></p>
     </article>
-    <article class="card chart-panel"><h3>Error de KNN</h3>
+    <article class="card chart-panel"><h3>¿Cuántos ejemplos conviene usar?</h3>
+      <p class="model-note">Mueve el control de vecinos de KNN para ver cómo cambia el error al promediar más o menos casos parecidos.</p>
       <canvas id="knn-curve" width="600" height="190" aria-label="MAE de validación por cantidad de vecinos"></canvas><p class="model-note" id="knn-note"></p>
     </article>
     <article class="card"><h3>Árbol vs. KNN</h3><p class="model-note">MAE de congestión. Un error menor indica predicciones más cercanas a lo observado.</p>
@@ -163,12 +213,12 @@
       <p id="model-verdict" class="model-note"></p>
     </article>
     <article class="card"><h3>Importancia de las variables</h3>
-      <p class="model-note">Porcentaje de la reducción del error cuadrático en los cortes del árbol mostrado.</p>
+      <p class="model-note">Muestra qué datos ayudaron más al árbol a separar situaciones de tráfico. Los porcentajes corresponden a la profundidad que estás viendo.</p>
       <div id="feature-importance" class="feature-importance"></div>
     </article>
     <details class="card model-wide">
       <summary>Matriz de confusión por nivel de tráfico</summary>
-      <div class="model-title-row"><p class="model-note">Diagnóstico por bandas en prueba: baja &lt; ⅓, media &lt; ⅔ y alta ≥ ⅔. Las bandas coinciden con los umbrales de tiempo por tramo.</p><label>Modelo<select id="matrix-model"><option value="tree">Árbol</option><option value="knn">KNN</option></select></label></div>
+      <div class="model-title-row"><p class="model-note">Cada fila es el tráfico observado y cada columna, el que estimó el modelo. En verde están los aciertos de nivel.</p><label>Modelo<select id="matrix-model"><option value="tree">Árbol</option><option value="knn">KNN</option></select></label></div>
       <div class="scroll" tabindex="0" role="region" aria-label="Matriz de confusión desplazable">
         <table class="matrix"><thead><tr><th scope="col">Real / predicha</th><th scope="col">Baja</th><th scope="col">Media</th><th scope="col">Alta</th></tr></thead><tbody id="matrix-body"></tbody></table>
       </div>
@@ -176,6 +226,7 @@
     </details>
   </div>
 </section>
+<footer class="site-foot"><p>Ruta urbana · Proyecto universitario de simulación de reparto con datos sintéticos.</p><a href="#inicio">Volver al inicio ↑</a></footer>
 </main>
 <!-- Los scripts clásicos mantienen la apertura local y se cargan en este orden. -->
 <script src="js/core/utilidades.js"></script>

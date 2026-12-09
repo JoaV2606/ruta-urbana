@@ -22,6 +22,12 @@ function car(ctx,x,y,angle,v) {
   bevel(ctx,...cabin,v.size*(van?.75:.57),width*.82,4.8,van?9.3:7.8,angle,"#4e7390",van?.93:.73);
   prism(ctx,...cabin,v.size*(van?.66:.38),width*.63,van?9.2:7.6,van?10.1:8.3,angle,col);
   if (v.kind==="taxi") prism(ctx,...cabin,3.2,3.8,8.1,9.2,angle,"#fff0ba");
+  if (detail) {
+    for (const side of [-width*.29,width*.29]) {
+      prism(ctx,...vehiclePoint(x,y,angle,v.size*.46,side),1.3,1.8,3.2,4.3,angle,"#e4eef2");
+      prism(ctx,...vehiclePoint(x,y,angle,-v.size*.46,side),1.3,1.8,3.2,4.3,angle,"#bc535f");
+    }
+  }
   if (sceneLighting.night>.04) vehicleLights(ctx,x,y,angle,v.size,width*.36,3.45);
 }
 function bike(ctx,x,y,angle,col,carrying) {
@@ -40,6 +46,9 @@ function bike(ctx,x,y,angle,col,carrying) {
   if (carrying) {
     prism(ctx,...end(-5),5.7,5.5,6.9,12.2,angle,"#e5aa42");
     prism(ctx,...end(-5),5.5,1.2,12.1,12.5,angle,"#fff0be");
+    if (camera.mode==="pov" || camera.zoom>1.22) {
+      prism(ctx,...end(-5),1,5.3,12.1,12.55,angle,"#fff0be");
+    }
   }
   if (sceneLighting.night>.04) vehicleLights(ctx,x,y,angle,15,0,4.8);
 }

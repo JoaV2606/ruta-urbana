@@ -1,0 +1,115 @@
+RUTA URBANA
+Guion para exponer el simulador en vivo
+Grupo 6 · Aproximadamente 5 minutos
+
+Integrantes
+Cornelio Solis, Dylan Mijhael Stefano
+Peña Reyna, Renato Paolo
+Vera Chavez, Joaquin Rodrigo
+
+ANTES DE EXPONER
+
+Abre index.html en Chrome. Deja la semilla en 42 y «Pedidos por min.»
+en 0,15. En «Parámetros de IA», conserva k = 5, clústeres = 3,
+peso ML = 0,65 y horizonte A* = 4. Selecciona «Híbrido (A* + ML)».
+
+Pulsa «Comparar las 8 estrategias» mientras preparas la exposición. Cuando aparezca
+«240 corridas completadas», pulsa «Reiniciar». La tabla conserva los resultados
+y la jornada vuelve a las 08:00. Deja abierta la vista «Isométrica».
+
+Cada bloque indica qué hacer, qué se debe ver y qué decir. Los tiempos son
+orientativos e incluyen los clics y las transiciones.
+
+
+00:00–00:45 | DYLAN · PRESENTAR LA CIUDAD Y LA FLOTA
+
+HAZ ESTO
+Muestra «Jornada en vivo». Señala el restaurante verde y las cuatro tarjetas
+de «Seguimiento de motos». Luego señala los indicadores de la parte superior.
+
+DI ESTO
+«Buenos días, somos el Grupo 6. Este programa simula el reparto de un
+restaurante con cuatro motos. Vamos a seguir un pedido para ver quién lo lleva,
+qué ruta elige y cómo responde al tráfico. En la parte superior podemos ver
+la hora, el ingreso neto, las entregas y el combustible. Al inicio las motos
+están esperando. Renato nos va a mostrar qué pasa al avanzar la jornada».
+
+
+00:45–02:30 | RENATO · SEGUIR EL PEDIDO P001
+
+HAZ ESTO
+1. Pulsa «Desde arriba · 2D» y selecciona «M1». Pulsa «Avanzar 1 minuto» una vez.
+   A las 08:01, M1 muestra «Esperando pedido».
+2. Pulsa «Avanzar 1 minuto» dos veces más. A las 08:03, M1 lleva P001
+   hacia «Cliente (11, 12)». Señala el código dorado, el destino y el plazo
+   de las 09:06. La tarjeta indica que la moto cede el paso.
+3. Pulsa «Avanzar 1 minuto» una vez más. A las 08:04 la moto inicia un
+   tramo. Señala la línea continua y la discontinua en el mapa.
+4. Pulsa «En moto», verifica que esté seleccionada M1 y elige velocidad
+   «0,25×». Pulsa «Reanudar Simulación» y deja avanzar hasta cerca de las
+   08:35. Pulsa «Pausar Simulación». Señala «Última entrega: P001 a tiempo».
+   Si ya pasó el minuto exacto, revisa el registro en la tarjeta de M1.
+
+DI ESTO
+«A las ocho y uno, M1 está sin pedido. Dos minutos después ya lleva P001.
+El mismo código aparece en la tarjeta y en el destino del mapa. La moto
+cede el paso porque su trayectoria se cruza con otra. Al avanzar, la línea
+continua indica el tramo en curso y la discontinua muestra los tramos
+planificados. En este modo usamos A estrella para buscar la ruta con costos
+que incorporan estimaciones de tráfico. En la vista En moto, la cámara gira
+con el repartidor. Al final podemos comprobar que P001 llegó a tiempo».
+
+PASA LA PALABRA
+«Ahora Joaquin va a mostrar cómo el programa estima ese tráfico».
+
+
+02:30–03:45 | JOAQUIN · TRAZAR UNA PREDICCIÓN
+
+HAZ ESTO
+Abre «Modelos IA» desde la navegación superior. En «Prueba una predicción»,
+deja la profundidad en 4, zona Z3, hora 18:00 y tipo de día «Laborable».
+Pulsa «Trazar predicción». Señala el valor 0.437 de 1, la rama dorada y los
+«Pasos hasta la predicción».
+
+DI ESTO
+«Aquí estamos probando el árbol de regresión. Cada pregunta divide las
+muestras. En este ejemplo, las preguntas sobre la zona y la hora nos llevan
+por la rama dorada a una hoja. Esa hoja estima un valor de 0,437 en una escala
+de cero a uno, que se muestra como tráfico medio. KNN hace un pronóstico con
+ejemplos parecidos del historial. La tabla de este panel compara ambos con
+el MAE, que mide cuánto se aleja el pronóstico del valor real en promedio».
+
+
+03:45–05:00 | JOAQUIN · COMPARAR Y CERRAR
+
+HAZ ESTO
+Abre «Resultados» desde la navegación superior. Señala «240 corridas
+completas», la fila verde de K-Means y la fila de KNN. Muestra también las
+columnas «A tiempo» y «Consumo (L)».
+
+DI ESTO
+«Cada semilla genera un escenario. Para compararlas en condiciones
+equivalentes, las ocho estrategias reciben los mismos pedidos y las mismas
+condiciones iniciales por semilla. Son treinta corridas por técnica. El
+ingreso neto suma los cobros y las propinas y resta el costo del combustible.
+K-Means obtuvo 317 soles con 36 céntimos en promedio. KNN quedó segundo
+con 314 soles con 3 céntimos. El margen fue de 3 soles con 33 céntimos.
+La tabla también permite comprobar entregas a tiempo y consumo. Los datos
+son sintéticos, así que el siguiente paso sería probar con datos de reparto
+reales para ver si la diferencia se mantiene. Muchas gracias».
+
+
+SI LA DEMO SE ATRASA O HAY PREGUNTAS
+
+- Si el pedido esperado no aparece, verifica la semilla 42 y el modo Híbrido.
+  Pulsa «Reiniciar» y avanza tres minutos para recuperar el ejemplo.
+- Si se acaba el tiempo, enseña la ruta a las 08:04 y pasa a la predicción.
+  Si el experimento sigue en curso, usa la tabla de la quinta diapositiva.
+- Si piden ver «Aleatorio», vuelve a «Jornada en vivo», selecciónalo y
+  deja correr unos minutos simulados. Cada moto puede cambiar de técnica
+  tras 8 a 14 minutos al terminar un tramo. El color indica su técnica activa.
+- Si piden explicar el árbol completo, pulsa «Ver árbol completo», acerca
+  el diagrama y selecciona un nodo para leer su regla.
+- Si preguntan por la matriz de confusión, ábrela en «Modelos IA». Las
+  filas son el nivel real y las columnas el nivel predicho (bajo, medio o
+  alto). El MAE usa el valor continuo de congestión.

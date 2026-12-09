@@ -1,0 +1,53 @@
+RUTA URBANA
+Guion de exposición del Grupo 6
+Duración aproximada de 5 minutos, incluida la demostración
+
+Integrantes
+Cornelio Solis, Dylan Mijhael Stefano
+Peña Reyna, Renato Paolo
+Vera Chavez, Joaquin Rodrigo
+
+Antes de exponer
+Dejen el simulador abierto en otra pestaña, con semilla 42, técnica Híbrido y los parámetros iniciales. Déjenlo al inicio de la jornada. Para mostrar la comparación en vivo, pueden correr las 30 semillas antes de exponer. Las indicaciones entre corchetes son acciones.
+
+
+DIAPOSITIVA 1. RUTA URBANA
+00:00 a 00:35 | Dylan
+
+Buenos días. Somos el Grupo 6. Lo integramos Dylan Mijhael Stefano Cornelio Solis, Renato Paolo Peña Reyna y Joaquin Rodrigo Vera Chavez. Presentamos Ruta urbana, un simulador de reparto para un restaurante. Cuando entra un pedido, el restaurante tiene que decidir quién lo lleva y por dónde conviene ir. Si esas decisiones fallan, el pedido puede llegar tarde y la moto puede gastar más combustible. Nuestro prototipo permite comparar distintas formas de tomar esas decisiones.
+
+
+DIAPOSITIVA 2. ASIGNAR UN PEDIDO Y ELEGIR LA RUTA
+00:35 a 01:20 | Dylan
+
+Modelamos la ciudad en una cuadrícula de veinte por veinte. En ella circulan cuatro motos junto con otros vehículos y hay semáforos que regulan el paso. Para describir a cada moto como agente usamos PEAS. En rendimiento miramos el ingreso neto y las entregas a tiempo, además de las propinas y el consumo. El entorno es la ciudad. Los actuadores permiten avanzar, recoger, entregar y repostar. Los sensores le dicen dónde están los pedidos, cuánto tráfico hay y cuánto combustible queda. Por ejemplo, una moto con poco combustible puede tener que volver al restaurante. Ahora Renato les mostrará cómo se ve una decisión en el simulador.
+
+
+DIAPOSITIVA 3. ASÍ DECIDE UNA MOTO
+01:20 a 02:45 | Renato
+
+Primero probamos tres formas de moverse. Base elige calle al azar. Reflejo sigue reglas, como ir por el pedido disponible más cercano. A estrella compara caminos con el costo del tráfico que observa. En el segundo bloque agregamos modelos que estiman la congestión. Híbrido combina KNN y K-Means para calcular los costos que usa A estrella.
+
+[Vayan a Jornada en vivo. Pulsen «Avanzar 1 minuto» tres veces, seleccionen M1 y cambien a 2D. Si la demo se demora, señalen la captura de la diapositiva.]
+
+Son las ocho y tres. En la tarjeta de la moto uno aparece el pedido P cero cero uno y el destino, que está en la coordenada once, doce. El mismo código aparece en el mapa. En este minuto la moto cede el paso porque comparte la calle con otros vehículos. Cuando avanza, la línea continua marca el tramo en curso y la discontinua muestra el plan actual. Así podemos explicar qué está haciendo cada moto y hacia dónde va. Joaquin mostrará ahora cómo se obtiene un pronóstico de tráfico.
+
+
+DIAPOSITIVA 4. CÓMO EL ÁRBOL ESTIMA LA CONGESTIÓN
+02:45 a 03:50 | Joaquin
+
+[En Modelos IA, dejen profundidad 4 y elijan Z3, 18:00 y Laborable. Pulsen «Trazar predicción» y señalen la rama dorada. Usen la captura si siguen en el PowerPoint.]
+
+El árbol hace preguntas sobre los datos disponibles. En este ejemplo empieza por la zona y luego comprueba si la hora está antes o después de ciertos límites. Cada respuesta nos lleva por una rama hasta una hoja. El valor de esa hoja es el promedio de congestión de las muestras que llegaron allí durante el entrenamiento. Para la zona tres a las seis de la tarde nos da cero coma cuatrocientos treinta y siete en una escala de cero a uno. Eso cae en la banda de tráfico medio. KNN estima el tráfico con ejemplos parecidos del historial, mientras que K-Means agrupa zonas con perfiles de congestión similares.
+
+
+DIAPOSITIVA 5. K-MEANS OBTUVO EL MAYOR INGRESO MEDIO
+03:50 a 05:00 | Joaquin
+
+[Vuelvan a la presentación y señalen las dos primeras filas de la tabla.]
+
+Comparamos ocho estrategias con treinta semillas cada una. Son doscientas cuarenta corridas y, para cada semilla, todas las estrategias empiezan con los mismos pedidos y condiciones iniciales. Calculamos el ingreso neto sumando lo cobrado y las propinas y restando el costo del combustible.
+
+En este escenario, K-Means obtuvo trescientos diecisiete soles con treinta y seis céntimos en promedio. KNN quedó segundo con trescientos catorce soles con tres céntimos. Los separan tres soles con treinta y tres céntimos. El error del pronóstico se mide aparte con el MAE, que es el promedio de la diferencia absoluta entre el tráfico estimado y el observado. KNN y el árbol quedaron muy cerca en esa prueba.
+
+Como usamos datos sintéticos, para saber si la ventaja de K-Means se mantiene habría que probar otras tasas de pedidos y datos de un restaurante real. Gracias. Quedamos atentos a sus preguntas.

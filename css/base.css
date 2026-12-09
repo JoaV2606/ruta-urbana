@@ -1,4 +1,8 @@
 :root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--panel:#101a2b;--line:#2a3a53;--ink:#edf4ff;--soft:#aabbd2;--blue:#38bdf8;--green:#4ade80;--amber:#fbbf24;--shadow:0 16px 40px #050b1766}
+.quickstart{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-bottom:14px}
+.quickstart div{flex:1 1 360px}
+.quickstart p{margin-top:5px;color:var(--soft);font-size:14px}
+.quickstart button{width:auto}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 72% 0,#152b43 0,transparent 34rem),var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:1440px;margin:auto;padding:28px clamp(14px,3vw,40px) 38px}

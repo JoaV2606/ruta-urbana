@@ -10,7 +10,7 @@ function chart(id) {
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
-  ctx.font = "11px system-ui"; ctx.textAlign = "left"; ctx.fillStyle = "#aabbd2";
+  ctx.font = "11px 'Segoe UI', system-ui"; ctx.textAlign = "left"; ctx.fillStyle = "#afc2d1";
   return {ctx,w,h};
 }
 function chartRule(ctx,x1,x2,y,color="#283c55") {
@@ -54,7 +54,7 @@ function drawBars(values) {
   if (!values.length) {
     ctx.fillStyle="#101a2b";ctx.beginPath();ctx.roundRect(0,38,w,h-62,10);ctx.fill();
     ctx.fillStyle="#aabbd2";ctx.font="13px system-ui";ctx.textAlign="center";
-    ctx.fillText("Ejecuta las 30 semillas para comparar.",w/2,h/2+2,Math.max(1,w-16));
+    ctx.fillText("Pulsa «Comparar las 8 estrategias» para ver este gráfico.",w/2,h/2+2,Math.max(1,w-16));
     return;
   }
   const min=Math.min(0,...values), max=Math.max(0,...values), span=max-min||1;

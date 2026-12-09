@@ -71,6 +71,11 @@ function buildCity() {
   for (const a of axis) {
     patch(a-12,-pad,24,2*pad,"#354256");
     patch(-pad,a-12,2*pad,24,"#354256");
+    for (const side of [-10.6,10.6]) for (let i=0;i<axis.length-1;i++) {
+      const start=axis[i]+14, length=axis[i+1]-start-14;
+      patch(a+side,start,.48,length,"#687888",.216);
+      patch(start,a+side,length,.48,"#687888",.216);
+    }
     for (let t=-pad+8;t<pad-8;t+=22) if (axis.every(b=>Math.abs(t-b)>14)) {
       patch(a-.6,t,1.2,8,"#958f79",.21); patch(t,a-.6,8,1.2,"#958f79",.21);
     }
@@ -124,7 +129,15 @@ function buildCity() {
             prism(g,a+bw*.17,b-bh*.1,4,4,z+5,z+9,0,"#8c8d9b");
           } else {
             prism(g,a,b,bw+1,bh+1,z,z+1.5,0,"#91a3b1");
-            bevel(g,a-bw*.14,b+bh*.08,bw*.34,bh*.35,z+1.5,z+6,0,"#68899c",.88);
+            if (kind===3 || kind===6) {
+              for (const offset of [-.23,.01]) {
+                const sx=a+bw*offset,sy=b+bh*.12;
+                prism(g,sx,sy,bw*.19,bh*.42,z+1.5,z+3,0,"#304c70");
+                surface(g,tile(sx-bw*.085,sy-.27,bw*.17,.54,z+3.02),shade("#77a3bc",1.02));
+              }
+            } else {
+              bevel(g,a-bw*.14,b+bh*.08,bw*.34,bh*.35,z+1.5,z+6,0,"#68899c",.88);
+            }
             prism(g,a+bw*.24,b-bh*.2,bw*.25,bh*.22,z+1.5,z+3.5,0,"#577488");
           }
         });
@@ -136,6 +149,7 @@ function buildCity() {
     prism(g,x-26,y-24,30,25,.3,17,0,"#29866e",2);
     bevel(g,x-26,y-24,33,27,17,23,0,"#4cb88d",.79);
     prism(g,x-26,y-24,15,11,23,25,0,"#3b9074");
+    prism(g,x-26,y-24,8,5,25,26.5,0,"#e1ce92");
     for(const offset of [-9,0,9]) prism(g,x-26+offset,y-10,8,4,8,10,0,offset?"#d9bd79":"#318266");
   });
   for (const [a,b,c,d] of [[0,0,19,19],[0,4,16,16],[4,0,12,19],[4,4,12,12],[8,8,16,16],[0,8,8,19],[12,4,19,12]]) {

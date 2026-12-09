@@ -13,9 +13,9 @@ const MODES = ["Base", "Reflejo", "A*", "KNN", "K-Means", "Híbrido (A* + ML)", 
 const modeLabel = index => index===5 ? "Híbrido" : MODES[index];
 const MODE_HELP = [
   "Escoge pedidos y calles al azar.", "Escoge el pedido más cercano y sigue reglas de giro.",
-  "Planifica la ruta completa con el tráfico observado.", "Escoge el siguiente tramo con el pronóstico KNN.",
-  "Escoge el siguiente tramo con el perfil de congestión de su clúster.", "Planifica con A* usando KNN y K-Means juntos.",
-  "Escoge el siguiente tramo con la congestión que predice el árbol.",
+  "A* planea la ruta teniendo en cuenta el tráfico que hay en ese momento.", "KNN consulta ejemplos parecidos para estimar el tráfico antes de elegir la próxima calle.",
+  "K-Means usa el historial de zonas parecidas para elegir la próxima calle.", "Híbrido combina dos pronósticos de tráfico y los usa para planear una ruta con A*.",
+  "El árbol estima el tráfico con preguntas sobre la hora, el día y la zona.",
   "Cada moto sortea una técnica cada 8–14 min simulados, al terminar su tramo en curso."
 ];
 const COLORS = ["#a7b6c9", "#4ade80", "#38bdf8", "#9d8cff", "#fbbf24", "#f472b6", "#ff946d", "#55e3cb"];

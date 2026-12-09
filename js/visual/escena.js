@@ -1,5 +1,6 @@
 "use strict";
 // [B9] Dibujo de la escena, rutas y marcadores.
+const reducedMapMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function pin(ctx,x,y,label,color,z,offset=[0,0],carrying=false) {
   const a=view.point([x,y,z]), b=view.point([x,y,6]), w=Math.max(18,label.length*7+8);
   if (!a || !b || a[0]<0 || a[0]>sceneWidth || a[1]<0 || a[1]>WH) return;
@@ -63,8 +64,17 @@ function drawTrackedRoute(ctx,r,t) {
   }
   ctx.setLineDash([]);
 }
-function targetRing(ctx,x,y,color) {
+function targetRing(ctx,x,y,color,phase=null) {
   const p=view.point([x,y,6]);
+  if (phase!==null && !reducedMapMotion.matches) {
+    ctx.save();
+    ctx.globalAlpha=.45*(1-phase);
+    ctx.strokeStyle=color;ctx.lineWidth=1.7;
+    ctx.beginPath();ctx.arc(p[0],p[1],13+phase*11,0,2*Math.PI);ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(p[0],p[1],10,0,2*Math.PI);
+  ctx.fillStyle="#0b12206b";ctx.fill();
   ctx.beginPath();ctx.arc(p[0],p[1],12,0,2*Math.PI);
   ctx.lineWidth=4;ctx.strokeStyle="#0b1220";ctx.stroke();
   ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();
@@ -118,7 +128,7 @@ function drawCity(s,alpha) {
   }
   if (mapView && focus.order) {
     const [x,y]=worldPoint(focus.order.at);
-    targetRing(ctx,x,y,"#fbbf24");
+    targetRing(ctx,x,y,"#fbbf24",alpha>0?(t%12)/12:null);
     pin(ctx,x,y,orderCode(focus.order.id),"#fbbf24",32,[16,-7]);
   }
   if (mapView && trackingState(focus).home) targetRing(ctx,...worldPoint(HUB),"#4ade80");

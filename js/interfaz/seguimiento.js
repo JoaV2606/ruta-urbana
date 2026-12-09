@@ -7,6 +7,15 @@ const activityNames = {
   esperando:"Esperando pedido", recogido:"Pedido recogido", semaforo:"Espera en semáforo", trafico:"Cede el paso",
   reserva:"Verifica combustible", repostado:"Repostaje completado", entregado:"Entrega completada"
 };
+const activityReasons = {
+  esperando:"Está disponible para tomar otro pedido.",
+  recogido:"Acaba de recoger el pedido en el restaurante.",
+  semaforo:"La luz de este cruce aún no permite que avance.",
+  trafico:"Espera a que pase otro vehículo para evitar un cruce de trayectorias.",
+  reserva:"Comprueba cuánto combustible necesita para volver al restaurante.",
+  repostado:"Volvió a llenar el tanque en el restaurante.",
+  entregado:"El pedido ya está en manos del cliente."
+};
 function trackingState(r) {
   const {kind,target} = r.activity, {order} = r;
   const home = target === HUB && kind !== "repostado";
@@ -61,5 +70,10 @@ function refreshDispatch() {
     "Combustible "+Math.round(r.fuel/TANK*100)+" %";
   $("rider-last").textContent = r.lastDelivery ? "Última entrega: "+orderCode(r.lastDelivery.id)+
     (r.lastDelivery.ontime ? " a tiempo" : " con retraso") : "";
+  $("rider-action").textContent = status;
+  $("rider-action").parentElement.dataset.state = r.activity.kind;
+  $("rider-reason").textContent = activityReasons[r.activity.kind] || (home
+    ? "Se dirige al restaurante para continuar el reparto."
+    : r.order ? "Avanza hacia el destino del pedido." : "Recorre la ciudad mientras espera un pedido.");
   $("route-key").hidden = camera.mode==="pov";
 }

@@ -31,9 +31,10 @@ function renderLabCharts() {
   const d=depth-1, b=bestDepth-1;
   const overfit=depth>bestDepth && trainCurve[d]<trainCurve[b] && valCurve[d]>valCurve[b];
   const trend=Math.abs(valCurve.at(-1)-valCurve.at(-2))<.00001 ? " La curva de validación se estabiliza al final del rango." : "";
-  $("tree-note").textContent="Prof. "+depth+" · MAE de entrenamiento "+fmt(trainCurve[d],3)+" · validación "+fmt(valCurve[d],3)+
-    ". Mínimo de validación en prof. "+bestDepth+"."+(overfit?" A esta profundidad baja el error de entrenamiento y sube el de validación.":trend);
-  $("knn-note").textContent="k = "+k+" · MAE de validación "+fmt(knnCurve[k-1],3)+". Mínimo con k = "+bestK+".";
+  $("tree-note").textContent="Con profundidad "+depth+", el error es "+fmt(trainCurve[d],3)+" al aprender y "+fmt(valCurve[d],3)+
+    " al validar con otros datos. El menor error de validación se obtuvo con profundidad "+bestDepth+"."+
+    (overfit?" Aquí el árbol mejora con los datos que vio al entrenar y empeora con los de validación.":trend);
+  $("knn-note").textContent="Al promediar "+k+" vecinos, el error de validación es "+fmt(knnCurve[k-1],3)+". El menor error se obtuvo con "+bestK+" vecinos.";
 }
 function renderConfusion() {
   const knnSelected=$("matrix-model").value==="knn", {actual,treeTest,knnTest,bestDepth,bestK}=modelLab;

@@ -17,7 +17,7 @@ function refresh() {
   $("done").textContent = s.done; $("ontime").textContent = s.ontime + " a tiempo · " + s.expired + " vencidos sin recoger";
   $("fuel").textContent = fmt(sample(s).fuel,0) + " %"; $("used").textContent = fmt(s.fuel) + " L consumidos";
   $("step-once").disabled = busy || s.t===DURATION;
-  refreshDispatch(); drawLiveChart();
+  refreshDispatch(); drawLiveChart(); refreshDemo();
 }
 
 const demoGoal = cell(16,16), testA = astar(HUB,demoGoal,()=>1), testB = bfsCheck(HUB,demoGoal);
@@ -25,6 +25,7 @@ $("search-check").textContent = "Búsqueda con costo unitario, de (8, 8) a (16, 
   testA.expanded + " nodos expandidos; BFS " + testB.length + " pasos y " + testB.expanded + " nodos expandidos.";
 MODES.forEach((name,i) => $("mode").add(new Option(name,i,i===5,i===5)));
 let model, live, history, running = false, last = 0, accumulator = 0, speed = 1;
+let demoOrder = null;
 const STEP_MS = 105;
 function setLiveStatus(message,state) {
   $("status").textContent = message;
@@ -36,6 +37,7 @@ function pause() {
 }
 function resetLive() {
   pause(); accumulator = 0;
+  demoOrder = null;
   const p = parameters();
   live = simulation(scenario(p.seed,p.rate),Number($("mode").value),p,model);
   history = [sample(live)];
@@ -77,6 +79,8 @@ $("step-once").onclick = () => {
 };
 $("reset").onclick = resetLive;
 $("mode").onchange = () => {
+  demoOrder = null;
+  refreshDemo();
   live.mode = Number($("mode").value);
   $("mode-help").textContent = MODE_HELP[live.mode];
   // Conserva la jornada, los pedidos y los tramos que las motos ya están recorriendo.
@@ -88,12 +92,57 @@ $("mode").onchange = () => {
   if (running) setLiveStatus("En curso · "+MODES[live.mode]+".","running");
 };
 $("batch").onclick = runAll;
-$("readme").onclick = readme;
-for (const id of Object.keys(attrs)) $(id).onchange = () => {
+$("csv").onclick = downloadRuns;
+function updateScenario(id) {
   const p = parameters();
   Object.keys(p).forEach(key => { $(key).value = p[key]; });
   if (id === "k" || id === "clusters") model = validate(p);
   results = null; $("experiment-status").textContent = ""; showResults(); resetLive();
+}
+for (const id of Object.keys(attrs)) $(id).onchange = () => updateScenario(id);
+$("demo").onclick = () => {
+  if (busy) return;
+  const previous = parameters();
+  for (const [id, [, , initial]] of Object.entries(attrs)) $(id).value = initial;
+  $("mode").value = MODES.indexOf("Híbrido (A* + ML)");
+  const changed = Object.entries(previous).filter(([id, value]) => value !== attrs[id][2]);
+  if (changed.length) updateScenario(changed.some(([id]) => id === "k" || id === "clusters") ? "k" : null);
+  else resetLive();
+  for (let i = 0; i < 4; i++) advanceMinute();
+  pause();
+  demoOrder = live.riders[0].order;
+  $("mode-help").textContent = MODE_HELP[live.mode];
+  document.querySelector('button[data-view="2d"]').click();
+  selectRider(0);
+  refresh();
+  setLiveStatus("Ejemplo en pausa · M1 lleva el pedido P001.", "paused");
+  $("simulador").scrollIntoView({block:"start"});
+  $("live-title").focus({preventScroll:true});
+};
+
+function refreshDemo() {
+  $("demo-panel").hidden = !demoOrder;
+  if (!demoOrder) return;
+  const code = orderCode(demoOrder.id);
+  const message = demoOrder.done
+    ? "M1 entregó "+code+". Consulta la última entrega en la tarjeta de la moto."
+    : "M1 lleva "+code+". Puedes avanzar minuto a minuto o ir a la entrega.";
+  if ($("demo-progress").textContent !== message) $("demo-progress").textContent = message;
+  $("demo-next").hidden = demoOrder.done || live.t === DURATION;
+}
+
+$("demo-next").onclick = () => {
+  if (busy || !demoOrder || demoOrder.done) return;
+  pause();
+  accumulator = 0;
+  while (live.t < DURATION && !demoOrder.done) advanceMinute();
+  selectRider(0);
+  drawCity(live,0);
+  refresh();
+  setLiveStatus(demoOrder.done ? "Ejemplo en pausa · entrega completada." : "Jornada terminada.",
+    live.t === DURATION ? "done" : "paused");
+  $("rider-objective").scrollIntoView({block:"nearest"});
+  $("rider-objective").focus({preventScroll:true});
 };
 for (const [key,label] of Object.entries({performance:"Rendimiento",environment:"Entorno",actuators:"Actuadores",sensors:"Sensores"})) {
   const term = document.createElement("dt"), description = document.createElement("dd");

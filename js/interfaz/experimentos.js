@@ -7,7 +7,7 @@ async function runAll() {
   const p = parameters(), ml = model;
   if (running) setLiveStatus("Simulación en pausa.","paused");
   pause();
-  const controls = document.querySelectorAll(".controls input,.labbar select,.labbar button,.benchmark button");
+  const controls = document.querySelectorAll(".controls input,.labbar select,.labbar button,.benchmark button,#demo,#demo-next");
   controls.forEach(el => { el.disabled = true; });
   const progress = $("progress");
   progress.max=SEEDS*MODES.length;progress.hidden = false; progress.value = 0;
@@ -21,13 +21,14 @@ async function runAll() {
         const s = simulation(world, mode, p, ml), start = performance.now();
         while (s.t < DURATION) step(s);
         const ms = performance.now() - start;
-        samples[mode].push({score:net(s), ms, fuel:s.fuel, ontime:s.ontime, expanded:s.expanded});
+        samples[mode].push({seed:world.seed, score:net(s), ms, fuel:s.fuel, ontime:s.ontime,
+          done:s.done, expired:s.expired, expanded:s.expanded});
         progress.value++;
       }
       $("experiment-status").textContent = (n + 1) + " de "+SEEDS+" semillas completadas.";
       await new Promise(resolve => setTimeout(resolve, 0));
     }
-    results = {p, runs:samples.reduce((sum,data)=>sum+data.length,0), rows:samples.map(data => {
+    results = {p, samples, runs:samples.reduce((sum,data)=>sum+data.length,0), rows:samples.map(data => {
       const scores = data.map(row => row.score);
       return {score:mean(scores), sd:sd(scores), ms:mean(data.map(x => x.ms)),
         fuel:mean(data.map(x => x.fuel)), ontime:mean(data.map(x => x.ontime)), expanded:mean(data.map(x => x.expanded))};
@@ -44,13 +45,15 @@ async function runAll() {
   }
 }
 
-// ===== [B8] UI · CONTROLES, RESULTADOS Y README =====
+// ===== [B8] RESULTADOS Y EXPORTACIÓN =====
 
 const improvement = (score, base) => base === 0 ? "—" : fmt(100 * (score - base) / Math.abs(base), 1) + " %";
 function showResults() {
   const body = $("results");
-  $("result-highlights").hidden = $("see-results").hidden = !results;
+  $("result-highlights").hidden = $("see-results").hidden = $("csv").hidden = !results;
+  $("go-to-batch").hidden = Boolean(results);
   if (!results) {
+    $("results-summary").textContent = "La comparación aparece después de ejecutar el experimento en el panel de la ciudad.";
     body.innerHTML = '<tr><td colspan="8">Ejecuta el experimento para ver resultados.</td></tr>';
     $("protocol").textContent = "";
     drawBars([]);
@@ -59,6 +62,9 @@ function showResults() {
   const {rows, p} = results, base = rows[0], best = Math.max(...rows.map(r => r.score));
   const ranked = rows.map((r,i)=>({score:r.score, name:MODES[i]})).sort((a,b)=>b.score-a.score);
   const tied = ranked.filter(r=>r.score===best), margin = best-ranked[1].score;
+  $("results-summary").textContent = tied.length > 1
+    ? "Varias estrategias comparten el mayor ingreso neto promedio en este escenario simulado."
+    : ranked[0].name+" obtuvo el mayor ingreso neto promedio en este escenario simulado. Revisa también las entregas a tiempo y el combustible.";
   $("lead-score").textContent = money(best);
   $("lead-name").textContent = tied.length===1 ? ranked[0].name : "Empate entre "+tied.length+" técnicas";
   $("lead-gap").textContent = margin===0 ? "Empate" : margin<.01 ? "Menos de "+money(.01) : money(margin);
@@ -77,29 +83,24 @@ function showResults() {
   }));
   $("protocol").textContent = "Semilla inicial " + p.seed + " · λ " + p.rate + " · k " + p.k + " · clústeres " +
     p.clusters + " · peso " + p.weight + " · horizonte " + p.horizon + " · 30 corridas por técnica. " +
-    "Cómputo medio por corrida; excluye la preparación común y el dibujo. Mejor puntuación en verde.";
+    "El tiempo de cómputo excluye la preparación del escenario y el dibujo. La fila verde marca el mayor ingreso medio.";
   drawBars(rows.map(r => r.score));
 }
-function readme() {
-  const p = results?.p || parameters(), rows = results?.rows;
-  const table = rows ? ["| Técnica | Ingreso neto medio (S/) | Cómputo (ms) | Corridas |",
-    "|---|---:|---:|---:|", ...rows.map((r, i) => "| " + MODES[i] + " | " + r.score.toFixed(2) +
-    " | " + r.ms.toFixed(3) + " | 30 |")].join("\n") : "Resultados pendientes. Ejecuta «Correr 30 Semillas» y descarga de nuevo.";
-  const text = [
-    "# Ruta urbana — Equipo [número]",
-    "**Problema.** Los restaurantes con reparto propio pierden tiempo, propinas y combustible al asignar pedidos y escoger rutas.",
-    "**Base y técnicas.** Base aleatoria, Reflejo, A*, KNN, K-Means, Híbrido, Árbol y Aleatorio. En Aleatorio cada moto sortea una de las siete políticas al terminar un tramo cuando vence su turno de 8 a 14 minutos.",
-    "**Evaluación.** 30 corridas pareadas por técnica. Cada corrida simula 720 minutos con 4 motos y el mismo tráfico inicial. Los vehículos esperan o toman un desvío si su trayectoria se cruza con otra. Ingreso neto = cobros + propinas − 5,50 × litros. Semilla inicial " + p.seed +
-      ", λ=" + p.rate + ", k=" + p.k + ", clústeres=" + p.clusters + ", peso ML=" + p.weight + ", horizonte=" + p.horizon + ".",
-    table,
-    "**Validación del pronóstico en vivo.** Datos sintéticos. Entrenamiento en los días 0–20 y validación en los días 21–27. " + $("validation").textContent,
-    "**Modelos de tráfico.** Árbol y KNN se ajustan por separado con los días 21–27 como validación y se comparan por MAE en los días 28–34. La profundidad elegida fue " + modelLab.bestDepth + " y k = " + modelLab.bestK + ".",
-    "**Ejecución.** Abre index.html en un navegador. Elige una moto y usa «Avanzar 1 minuto» para explicar su ruta y sus decisiones. Enlace público: " + (/^https?:$/.test(location.protocol) ? location.origin+location.pathname : "[URL de GitHub Pages]") + ".",
-    "**Uso de IA.** Codex adaptó la proyección, los prismas y la estructura de la referencia. Generó el entorno de reparto, las políticas, el ML, los experimentos, los semáforos, las cámaras y la iluminación. Cambios y verificaciones del equipo: [completar con trabajo realizado].",
-    "**Roles.** [Integrante, aporte y enlace a sus commits]."
-  ].join("\n\n") + "\n";
-  const url = URL.createObjectURL(new Blob([text], {type:"text/markdown;charset=utf-8"}));
+function downloadRuns() {
+  if (!results || busy) return;
+  const {p, samples} = results;
+  const header = ["semilla", "tecnica", "pedidos_por_minuto", "vecinos_knn", "clusters",
+    "peso_ml", "horizonte", "ingreso_neto_soles", "entregas", "entregas_a_tiempo",
+    "pedidos_vencidos_sin_recoger", "consumo_litros", "computo_ms", "nodos_expandidos"];
+  const rows = samples.flatMap((runs, mode) => runs.map(run => [
+    run.seed, MODES[mode], p.rate, p.k, p.clusters, p.weight, p.horizon,
+    run.score.toFixed(6), run.done, run.ontime, run.expired, run.fuel.toFixed(6),
+    run.ms.toFixed(3), run.expanded
+  ]));
+  const csv = [header, ...rows].map(row => row.join(",")).join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8"}));
   const link = document.createElement("a");
-  link.href = url; link.download = "README.md"; document.body.append(link); link.click(); link.remove();
+  link.href = url; link.download = "ruta-urbana-semilla-" + p.seed + ".csv";
+  document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

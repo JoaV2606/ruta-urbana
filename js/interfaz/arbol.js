@@ -1,6 +1,6 @@
 "use strict";
 // [B10] Diagrama interactivo y recorrido de las reglas.
-const treeView={zoom:1,x:0,y:0,diagram:null,focus:null,pointer:null,example:true,trail:new Set()};
+const treeView={zoom:1,x:0,y:0,diagram:null,focus:null,pointer:null,example:true,trail:new Set(),steps:[],step:0};
 function splitQuestion(node) {
   if (node.feature===2) return "¿Zona en "+node.zones.slice().sort((a,b)=>a-b).map(z=>"Z"+(z+1)).join(", ")+"?";
   if (node.feature===1) return "¿Día laborable?";
@@ -23,9 +23,9 @@ function layoutFullTree(root,limit) {
 }
 function describeTreeNode(node) {
   const {source,children,answer}=node;
-  const rule=children.length?splitQuestion(source):"Hoja · se usa la media de sus muestras";
-  $("tree-detail").textContent="Nivel "+node.level+(answer?" · Rama "+answer:" · Raíz")+
-    " · "+rule+" · Media de congestión "+fmt(source.value,3)+" · "+source.n+" muestras";
+  const place=answer?"Nivel "+node.level+", respuesta anterior «"+answer+"».":"Punto de partida del árbol.";
+  const rule=children.length?splitQuestion(source):"Resultado final. Se promedia la congestión de los casos que llegaron aquí.";
+  $("tree-detail").textContent=place+" "+rule+" Se basa en "+source.n+" casos con una congestión media de "+fmt(source.value,3)+".";
 }
 const trafficBand=value=>value<1/3?0:value<2/3?1:2;
 function readTreeExample() {
@@ -38,23 +38,49 @@ function renderTreeExample() {
   box.hidden=!treeView.example;
   $("tree-clear").disabled=!treeView.example;
   if(!treeView.example)return;
-  const values=readTreeExample(), steps=[];
+  const values=readTreeExample();
+  treeView.steps=[];
   let node=treeView.diagram.first;
   while(node.children.length){
     treeView.trail.add(node);
     const child=node.children[treeLeft(node.source,values)?0:1], {feature}=node.source;
-    const entry=document.createElement("li"), button=document.createElement("button");
     const observedValue=feature===0?timeOfDay(values[0]):feature===1?(values[1]?"Fin de semana":"Laborable"):"Z"+(values[2]+1);
-    button.type="button";button.textContent=splitQuestion(node.source)+" · "+observedValue+" → "+child.answer;
-    const current=node;
-    button.onclick=()=>{treeView.focus=current;describeTreeNode(current);drawFullTree();};
-    entry.append(button);steps.push(entry);
+    treeView.steps.push({node, question:splitQuestion(node.source), reply:"Tu caso: "+observedValue+". Respuesta: "+child.answer+"."});
     node=child;
   }
   treeView.trail.add(node);
-  const value=node.source.value, band=["bajo","medio","alto"][trafficBand(value)];
+  const value=node.source.value, index=trafficBand(value), band=["bajo","medio","alto"][index];
+  treeView.steps.push({node, question:"El árbol llega a la estimación", reply:"La congestión promedio de estos "+node.source.n+" casos es "+fmt(value,3)+" de 1."});
   $("tree-result").textContent="Congestión estimada "+fmt(value,3)+" de 1 · Tráfico "+band;
-  list.replaceChildren(...steps);
+  $("tree-meter").value=value;
+  $("tree-meter").dataset.band=index;
+  list.replaceChildren(...treeView.steps.slice(0,-1).map(({question,reply},i)=>{
+    const entry=document.createElement("li"), button=document.createElement("button");
+    button.type="button";button.textContent=question+" "+reply;
+    button.onclick=()=>showTreeStep(i);
+    entry.append(button);
+    return entry;
+  }));
+  showTreeStep(0);
+}
+
+function showTreeStep(index) {
+  const count=treeView.steps.length-1;
+  index=clamp(index,0,count);
+  const {node,question,reply}=treeView.steps[index];
+  treeView.step=index;
+  $("tree-step-count").textContent=index===count?"Resultado":"Pregunta "+(index+1)+" de "+count;
+  $("tree-question").textContent=question;
+  $("tree-reply").textContent=reply;
+  $("tree-prev").disabled=index===0;
+  $("tree-next").disabled=index===count;
+  $("tree-next").textContent=index===count || index===count-1?"Ver estimación":"Siguiente pregunta";
+  for (const [i,button] of Array.from($("tree-steps").querySelectorAll("button")).entries()) {
+    button.setAttribute("aria-current",i===index?"step":"false");
+  }
+  treeView.focus=node;
+  describeTreeNode(node);
+  drawFullTree();
 }
 function drawFullTree() {
   if(!treeView.diagram)return;
@@ -81,7 +107,7 @@ function drawFullTree() {
     ctx.lineTo(a.screenX,middle);ctx.lineTo(n.screenX,middle);ctx.lineTo(n.screenX,bottom);ctx.stroke();
     if(nodeWidth>=34 && Math.abs(a.screenX-n.screenX)>=24 && bottom-top>=19){
       const labelX=(a.screenX+n.screenX)/2;
-      ctx.fillStyle=highlighted?"#ffe2a3":edgeColor(n);ctx.textAlign="center";ctx.font="bold 11px system-ui";
+      ctx.fillStyle=highlighted?"#ffe2a3":edgeColor(n);ctx.textAlign="center";ctx.font="bold 11px 'Segoe UI', system-ui";
       ctx.fillText(n.answer,labelX,middle-4);
     }
   }
@@ -93,15 +119,15 @@ function drawFullTree() {
     const highlighted=trail.has(n), focused=n===treeView.focus;
     ctx.globalAlpha=trail.size&&!highlighted&&!focused?.67:1;
     ctx.fillStyle=highlighted?(children.length?"#44361f":"#514022"):children.length?"#183553":"#164332";ctx.fill();
-    ctx.strokeStyle=focused||highlighted?"#ffd57d":n.parent?edgeColor(n):"#9ccbf4";
-    ctx.lineWidth=focused||highlighted?2:1;ctx.stroke();
+    ctx.strokeStyle=focused?"#bdf5ff":highlighted?"#ffd57d":n.parent?edgeColor(n):"#9ccbf4";
+    ctx.lineWidth=focused?3:highlighted?2:1;ctx.stroke();
     if(nodeWidth<26)continue;
-    ctx.fillStyle="#f1f7ff";ctx.font="bold 11px system-ui";
-    const compact=children.length?(source.feature===0?"≤ "+timeOfDay(source.cut):source.feature===1?"¿Laborable?":"¿Zona del grupo?"):fmt(source.value,3);
+    ctx.fillStyle="#f1f7ff";ctx.font="bold 11px 'Segoe UI', system-ui";
+    const compact=children.length?(source.feature===0?"Hasta "+timeOfDay(source.cut):source.feature===1?"Día laborable":"Grupo de zonas"):fmt(source.value,3);
     ctx.fillText(compact,px,py+(nodeHeight>=30?-1:4),nodeWidth-5);
     if(nodeHeight>=30){
-      ctx.fillStyle="#bfd0e4";ctx.font="10px system-ui";
-      ctx.fillText(source.n+" muestras",px,py+13,nodeWidth-5);
+      ctx.fillStyle="#bfd0e4";ctx.font="10px 'Segoe UI', system-ui";
+      ctx.fillText(source.n+" casos",px,py+13,nodeWidth-5);
     }
   }
   ctx.restore();
@@ -132,8 +158,12 @@ function setupTreeControls() {
     describeTreeNode(treeView.focus);renderTreeExample();fitTreeView();
   };
   $("tree-clear").onclick=()=>{
-    treeView.example=false;renderTreeExample();drawFullTree();
+    treeView.example=false;
+    treeView.focus=treeView.diagram.first;
+    describeTreeNode(treeView.focus);renderTreeExample();drawFullTree();
   };
+  $("tree-prev").onclick=()=>showTreeStep(treeView.step-1);
+  $("tree-next").onclick=()=>showTreeStep(treeView.step+1);
   function zoomTree(factor,anchorX=canvas.clientWidth/2,anchorY=canvas.clientHeight/2){
     const zoom=clamp(treeView.zoom*factor,1,36), ratio=zoom/treeView.zoom;
     const dx=anchorX-canvas.clientWidth/2,dy=anchorY-canvas.clientHeight/2;
